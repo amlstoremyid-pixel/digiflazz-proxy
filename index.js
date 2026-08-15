@@ -63,6 +63,19 @@ const server = http.createServer((req, res) => {
     return sendJson(res, 200, { status: "ok", service: "digiflazz-proxy" });
   }
 
+  // IP check — tampilkan IP publik Railway (IP yang terlihat oleh Digiflazz)
+  if (req.method === "GET" && req.url === "/myip") {
+    https.get("https://api.ipify.org?format=json", (ipRes) => {
+      let raw = "";
+      ipRes.on("data", (chunk) => (raw += chunk));
+      ipRes.on("end", () => {
+        try { sendJson(res, 200, { railway_ip: JSON.parse(raw).ip }); }
+        catch(e) { sendJson(res, 200, { railway_ip: raw }); }
+      });
+    }).on("error", (e) => sendJson(res, 200, { error: e.message }));
+    return;
+  }
+
   if (req.method !== "POST") {
     return sendJson(res, 405, { error: "Method not allowed" });
   }
